@@ -34,8 +34,8 @@ export PATH="$HOME/.local/bin:$PATH"
 From any directory, pass the path to one trusted AppImage. Quote paths that contain spaces.
 
 ```sh
-appimg ~/Downloads/Obsidian.AppImage
-appimg "$HOME/Downloads/My Application.AppImage"
+appimg ~/Downloads/YourApp.AppImage
+appimg "$HOME/Downloads/Your App.AppImage"
 ```
 
 `appimg` makes the installed copy executable and refreshes the desktop database. Search for the app by name in your application launcher. You can move or delete the original download.
@@ -45,7 +45,7 @@ appimg "$HOME/Downloads/My Application.AppImage"
 To update an app, run the same command with the newer AppImage. The installer matches apps by the filename of the embedded `.desktop` entry. It refuses to overwrite an unrelated shortcut with the same name.
 
 ```sh
-appimg ~/Downloads/Obsidian-1.9.0.AppImage
+appimg ~/Downloads/YourApp-2.0.AppImage
 ```
 
 ## Requirements
