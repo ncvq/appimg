@@ -1,6 +1,17 @@
-# appimg
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
+    <img src="assets/banner.svg" width="640" alt="appimg — Turn AppImages into desktop applications.">
+  </picture>
+</h1>
 
 Add a local AppImage to your Linux application menu. The installer copies the app and its icon into your user account and creates a `.desktop` shortcut. No `sudo` required.
+
+<p align="center">
+  <a href="assets/demo.mp4">
+    <img src="assets/demo.gif" width="800" alt="Installing WizTreeNix with appimg, finding it in Rofi, and launching it">
+  </a>
+</p>
 
 ## Install appimg
 

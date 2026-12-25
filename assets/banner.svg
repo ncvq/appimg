@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 244" fill="#101010" role="img" aria-label="appimg — Turn AppImages into desktop applications.">
+  <g transform="translate(145 26) scale(.42)">
+    <path fill="#484848" d="M0 77 125 0 250 77V235L125 308 0 237Z"/>
+    <path fill="#999" d="M125 0 250 77V235L125 164Z"/>
+    <path fill="#bbb" d="M125 0 250 77V126L125 50Z"/>
+    <path fill="#858585" d="M53 267 124 184 200 264 125 308Z"/>
+    <path fill="#bdbdbd" d="M53 267 85 209H178L70 277Z"/>
+    <path fill="#fff" d="M96 183H165L131 115Z"/>
+    <path fill="#101010" fill-rule="evenodd" d="M12 244 125 50 168 76 250 235 200 264 175 216H81L53 267Z M101 179H160L131 122Z"/>
+  </g>
+  <g transform="translate(277 65) scale(1.14)" fill-rule="evenodd">
+    <path d="M5 6Q13 0 27 0Q50 0 50 20V51H36V45Q31 52 18 52Q1 52 1 36Q1 20 24 20H35Q35 12 25 12Q15 12 9 17ZM35 30H25Q16 30 16 36Q16 41 23 41Q35 41 35 30Z"/>
+    <path id="p" transform="translate(56)" d="M3 1H18V7Q23 0 33 0Q53 0 53 26T33 52Q23 52 18 46V68H3ZM18 26Q18 40 28 40T38 26 28 12 18 26Z"/>
+    <use xlink:href="#p" x="56"/>
+    <path transform="translate(168)" d="M19 -18H35V-5H19ZM6 1H35V39H51V51H3V39H20V13H6Z"/>
+    <path transform="translate(224)" d="M1 1H13V6Q21 -5 30 5Q35 0 42 0Q55 0 55 16V51H42V18Q42 12 38 12T34 18V51H22V18Q22 12 18 12T14 18V51H1Z"/>
+    <path transform="translate(280)" d="M37 1H52V46Q52 69 25 69Q12 69 4 65L8 53Q15 57 25 57Q37 57 37 47V43Q32 49 22 49Q2 49 2 25T22 0Q32 0 37 7ZM17 25Q17 37 27 37T37 25 27 12 17 25Z"/>
+  </g>
+  <text x="400" y="211" text-anchor="middle" font-family="sans-serif" font-size="27">Turn AppImages into desktop applications.</text>
+</svg>

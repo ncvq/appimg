@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 308" role="img" aria-label="appimg">
+  <path fill="#737373" d="M0 77 125 0 250 77V235L125 308 0 237Z"/>
+  <path fill="#999" d="M125 0 250 77V235L125 164Z"/>
+  <path fill="#bbb" d="M125 0 250 77V126L125 50Z"/>
+  <path fill="#858585" d="M53 267 124 184 200 264 125 308Z"/>
+  <path fill="#d4d4d4" d="M53 267 85 209H178L70 277Z"/>
+  <path fill="#101010" d="M96 183H165L131 115Z"/>
+  <path fill="#ffffff" fill-rule="evenodd" d="M12 244 125 50 168 76 250 235 200 264 175 216H81L53 267Z M101 179H160L131 122Z"/>
+</svg>
