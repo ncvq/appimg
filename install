@@ -1,0 +1,110 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+fail() {
+    echo "$*" >&2
+    exit 1
+}
+
+if [[ $# -ne 1 || ! -f $1 ]]; then
+    fail "Usage: $0 path/to/app.AppImage"
+fi
+
+source_path=$(realpath -- "$1")
+header=$(od -An -tx1 -N11 "$source_path" | tr -d ' \n')
+
+# Type 2 AppImages have an ELF header and an AI marker at byte offset 8.
+if [[ $header != 7f454c46????????414902 ]]; then
+    fail "Expected a type 2 AppImage"
+fi
+
+data_dir=${XDG_DATA_HOME:-$HOME/.local/share}
+if [[ ! $data_dir =~ ^/[a-zA-Z0-9_./+@-]+$ ]]; then
+    fail "Unsupported data directory: $data_dir"
+fi
+
+work_dir=$(mktemp -d)
+trap 'rm -rf -- "$work_dir"' EXIT
+
+7z l -ba -slt "$source_path" | sed -n 's/^Path = //p' > "$work_dir/files"
+mapfile -t entries < <(
+    grep -E '^[a-zA-Z0-9][a-zA-Z0-9_.-]*\.desktop$' "$work_dir/files"
+)
+
+if (( ${#entries[@]} != 1 )); then
+    fail "Expected one top-level .desktop file"
+fi
+
+entry=${entries[0]}
+app_id=${entry%.desktop}
+7z x -so "$source_path" "$entry" > "$work_dir/original"
+
+icon_name=$(sed -n 's/^Icon=//p' "$work_dir/original" | head -n 1)
+icon_name=${icon_name%.png}
+if [[ ! $icon_name =~ ^[a-zA-Z0-9_.-]+$ ]]; then
+    fail "Unsupported icon name"
+fi
+
+# Prefer the largest sized icon because the root icon may be a symlink.
+icon_path=$(awk -F/ -v name="$icon_name.png" '
+    $NF == name && $(NF - 1) == "apps" && $(NF - 2) + 0 > size {
+        size = $(NF - 2) + 0
+        path = $0
+    }
+    END { print path }
+' "$work_dir/files")
+icon_path=${icon_path:-$icon_name.png}
+
+if [[ ! $icon_path =~ ^[a-zA-Z0-9_./+-]+$ ]]; then
+    fail "Unsupported icon path"
+fi
+
+7z x -so "$source_path" "$icon_path" > "$work_dir/icon.png"
+if [[ $(file -b --mime-type "$work_dir/icon.png") != image/png ]]; then
+    fail "Missing PNG icon"
+fi
+
+app_dir=$data_dir/appimages/$app_id
+launcher=$data_dir/applications/$entry
+
+if [[ -e $launcher || -L $launcher ]]; then
+    grep -Fxq 'X-AppImage-Install=true' "$launcher" || fail "Existing launcher: $launcher"
+elif [[ -e $app_dir ]]; then
+    fail "Existing directory: $app_dir"
+fi
+
+# Keep display metadata only. Always launch the installed copy directly.
+field_code=$(sed -nE 's/^Exec=.* (%[fFuU])$/ \1/p' "$work_dir/original" | head -n 1)
+{
+    echo '[Desktop Entry]'
+    echo 'Type=Application'
+
+    awk '
+        /^\[Desktop Entry\]/ { active = 1; next }
+        /^\[/ { active = 0 }
+        active && /^(Name|Comment|GenericName|Keywords|Categories|StartupWMClass|Terminal)(\[.*\])?=/ {
+            print
+        }
+    ' "$work_dir/original"
+
+    echo "Exec=$app_dir/$app_id.AppImage$field_code"
+    echo "Icon=$app_dir/icon.png"
+    echo 'X-AppImage-Install=true'
+} > "$work_dir/$entry"
+
+desktop-file-validate "$work_dir/$entry"
+
+mkdir -p "$app_dir" "$data_dir/applications"
+stage_dir=$(mktemp -d "$app_dir/.install.XXXXXX")
+trap 'rm -rf -- "$work_dir" "$stage_dir"' EXIT
+
+install -m 755 "$source_path" "$stage_dir/$app_id.AppImage"
+install -m 644 "$work_dir/icon.png" "$stage_dir/icon.png"
+install -m 644 "$work_dir/$entry" "$stage_dir/$entry"
+
+mv -fT "$stage_dir/$app_id.AppImage" "$app_dir/$app_id.AppImage"
+mv -fT "$stage_dir/icon.png" "$app_dir/icon.png"
+mv -fT "$stage_dir/$entry" "$launcher"
+
+update-desktop-database "$data_dir/applications"
+echo "Installed $launcher"

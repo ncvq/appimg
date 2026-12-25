@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+export XDG_DATA_HOME
+XDG_DATA_HOME=$(mktemp -d)
+trap 'rm -rf -- "$XDG_DATA_HOME"' EXIT
+src=${1:?Pass the WizTreeNix AppImage}
+app=$XDG_DATA_HOME/appimages/wiztreenix
+entry=$XDG_DATA_HOME/applications/wiztreenix.desktop
+./install "$src"
+./install "$src"
+desktop-file-validate "$entry"
+grep -Fx "Exec=$app/wiztreenix.AppImage %f" "$entry"
+test -x "$app/wiztreenix.AppImage"
+cmp "$src" "$app/wiztreenix.AppImage"
+file "$app/icon.png" | grep 'PNG image'
+echo unrelated > "$entry"
+if ./install "$src"; then exit 1; fi
+grep -Fxq unrelated "$entry"
+if ./install "$entry"; then exit 1; fi
+echo 'Checks passed'
